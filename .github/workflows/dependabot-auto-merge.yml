@@ -25,7 +25,7 @@ on:
   pull_request:
     branches: [main]
   workflow_run:
-    workflows: ["CI"]
+    workflows: ["Build and test"]
     types: [completed]
 
 # Read-only by default; the single job below widens to what auto-merge needs.
