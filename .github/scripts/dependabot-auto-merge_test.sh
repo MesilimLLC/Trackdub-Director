@@ -177,6 +177,7 @@ printf '0\n' >"${CURL_STATE}"
 : >"${CURL_LOG}"
 export EVENT_NAME="workflow_run"
 export WORKFLOW_CONCLUSION="success"
+export HEAD_SHA="tested123"
 OUT="${WORK}/workflow-run.txt"
 if ! bash "$SCRIPT" >"$OUT" 2>&1; then
   cat "$OUT" >&2
@@ -187,6 +188,15 @@ grep -q "Squash-merged (merged)." "$OUT" || {
   fail "expected squash merge on workflow_run"
 }
 grep -q "/merge" "${CURL_LOG}" || fail "workflow_run path must PUT /merge"
+grep -Fq '"sha":"tested123"' "${CURL_LOG}" || fail "workflow_run merge must be bound to the tested commit"
+
+: >"${CURL_LOG}"
+if HEAD_SHA="" bash "$SCRIPT" >"$OUT" 2>&1; then
+  fail "workflow_run merge without a tested commit must fail"
+fi
+if grep -q "/merge" "${CURL_LOG}"; then
+  fail "must not merge without a tested commit"
+fi
 
 : >"${CURL_LOG}"
 export PR_LOGIN="octocat"

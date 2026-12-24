@@ -181,6 +181,11 @@ enable_auto_merge() {
 
 squash_merge() {
   local number="$1"
+  local tested_sha="${2:-}"
+  local payload='{"merge_method":"squash"}'
+  if [ -n "$tested_sha" ]; then
+    payload="$(printf '{"merge_method":"squash","sha":"%s"}' "$tested_sha")"
+  fi
   local body code
   body="$(mktemp)"
   code="$(
@@ -188,7 +193,7 @@ squash_merge() {
       -X PUT \
       "${auth_headers[@]}" \
       "${API}/repos/${REPO}/pulls/${number}/merge" \
-      -d '{"merge_method":"squash"}' || true
+      -d "$payload" || true
   )"
   local resp
   resp="$(cat "$body")"
@@ -263,7 +268,12 @@ if [ "$EVENT_NAME" = "workflow_run" ]; then
     echo "Skipping merge: CI conclusion is '${WORKFLOW_CONCLUSION:-}'."
     exit 0
   fi
-  squash_merge "$pr_number"
+  if [ -z "${HEAD_SHA:-}" ]; then
+    echo "::error::missing the commit SHA that CI tested"
+    exit 1
+  fi
+  # GitHub answers 409 if the head moved after the tested run, so untested commits are never merged.
+  squash_merge "$pr_number" "$HEAD_SHA"
   exit 0
 fi
 
