@@ -27,7 +27,7 @@ jobs:
       issues: write
     steps:
       - name: Run CodeScene refactoring agent
-        uses: MesilimLLC/pr-refactoring-agent@5a23c43f1e8645a82ea1c94429c929ec88d2fcb5 # Fireworks via OpenCode Console support
+        uses: MesilimLLC/pr-refactoring-agent@d8bd8fa8b4e4c312730b1d0c3873ec41d81018b4 # Fireworks via OpenCode Console support
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
